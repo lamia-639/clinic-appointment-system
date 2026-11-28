@@ -1,8 +1,8 @@
 {
   "name": "clinic-appointment-system",
   "version": "1.0.0",
-  "description": "A web application for managing patients, doctors, appointments and billing in a small clinic.\r Built with JavaScript (Node.js), Express and SQLite for CSE 3206 Software Engineering Sessional (RUET).",
-  "main": "index.js",
+  "description": "A web application for managing patients, doctors, appointments and billing in a small clinic.",
+  "main": "src/server.js",
   "scripts": {
     "test": "jest",
     "start": "node src/server.js",
