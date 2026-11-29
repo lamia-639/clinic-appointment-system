@@ -10,3 +10,7 @@
 | A mock is a fake object. `jest.fn()` records how it was called, so a test can check that `notify` was called without sending a real SMS. | Writing the "sends a notification" test | tests/appointments.test.js |
 | The notifier is passed into the constructor, so the service does not depend on how messages are sent. | Setting up `beforeEach` in the appointments tests | src/appointments.js |
 | A review comment led to a bug fix: cancelling twice sent two notifications, so I added a test first and then the check. | My own PR review | PR on feature/appointments-module |
+| Express routes map an address like GET /api/patients to a service method. The route stays thin and the logic stays in the tested service. | Writing src/app.js | src/app.js |
+| supertest calls the app directly, so API tests need no real server or port. | Writing api.test.js | tests/api.test.js |
+| createApp receives db and notifier as parameters, so tests can pass an in-memory database and a mock. | Setting up beforeEach in api.test.js | src/app.js |
+| A review comment found that cancelled appointments could still be billed, so I added a test and a check. | My own PR review | PR on feature/web-api |
