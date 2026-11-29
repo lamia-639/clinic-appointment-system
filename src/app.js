@@ -45,6 +45,9 @@ function createApp({ db, notifier }) {
     if (!appointment) {
       throw new Error('Appointment not found');
     }
+    if (appointment.status === 'cancelled') {
+      throw new Error('Appointment is cancelled');
+    }
     const doctor = doctors.findById(appointment.doctor_id);
     const discount = req.query.discount || 'none';
     const strategy = DISCOUNTS[discount];
