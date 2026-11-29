@@ -67,3 +67,9 @@ test('cancelling frees the time slot and notifies', () => {
 test('cancelling an unknown appointment fails', () => {
   expect(() => service.cancel(99)).toThrow('Appointment not found');
 });
+test('cancelling twice is rejected', () => {
+  const a = service.book({ patientId: patient.id, doctorId: doctor.id, time: '2026-12-01 10:00' });
+  service.cancel(a.id);
+  expect(() => service.cancel(a.id)).toThrow('already cancelled');
+  expect(notifier.notify).toHaveBeenCalledTimes(2);
+});
