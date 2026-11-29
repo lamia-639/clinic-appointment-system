@@ -9,6 +9,16 @@ class PatientService {
       .run(name, phone, age);
     return { id: Number(result.lastInsertRowid), name, phone, age };
   }
+
+  getAll() {
+    return this.db.prepare('SELECT * FROM patients ORDER BY id').all();
+  }
+
+  findByName(text) {
+    return this.db
+      .prepare('SELECT * FROM patients WHERE name LIKE ? ORDER BY id')
+      .all(`%${text}%`);
+  }
 }
 
 module.exports = PatientService;
