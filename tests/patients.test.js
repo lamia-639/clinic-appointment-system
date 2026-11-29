@@ -25,3 +25,10 @@ test('finds patients by part of the name', () => {
   expect(found).toHaveLength(1);
   expect(found[0].name).toBe('Rahim');
 });
+test('rejects an empty name', () => {
+  expect(() => service.add({ name: '  ', phone: '017', age: 40 })).toThrow('Name is required');
+});
+
+test('rejects an invalid age', () => {
+  expect(() => service.add({ name: 'Rahim', phone: '017', age: -5 })).toThrow('Age must be');
+});
