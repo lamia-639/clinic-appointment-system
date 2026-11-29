@@ -104,3 +104,8 @@ test('GET bill for a cancelled appointment returns 400', async () => {
   expect(res.status).toBe(400);
   expect(res.body.error).toBe('Appointment is cancelled');
 });
+test('GET /api-docs/ serves the Swagger page', async () => {
+  const res = await request(app).get('/api-docs/');
+  expect(res.status).toBe(200);
+  expect(res.text).toContain('swagger');
+});
