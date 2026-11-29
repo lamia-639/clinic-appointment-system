@@ -15,6 +15,9 @@ class StudentDiscount {
   }
 }
 function calculateBill(fee, strategy) {
+  if (typeof fee !== 'number' || fee < 0) {
+    throw new Error('Fee must be a number of zero or more');
+  }
   return strategy.apply(fee);
 }
 
