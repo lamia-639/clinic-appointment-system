@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic Appointment System</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 20px auto; padding: 0 12px; background: #f4f8fb; color: #1b2a38; }
+    h1 { color: #0b6e8a; }
+    section { background: #fff; border: 1px solid #d5e2ea; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; }
+    h2 { margin-top: 0; font-size: 1.1rem; color: #0b6e8a; }
+    label { display: block; margin: 6px 0; }
+    input, select, button { padding: 6px; font-size: 1rem; }
+    button { background: #0b6e8a; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+    #message { min-height: 1.4em; font-weight: bold; }
+    .error { color: #b00020; }
+    .ok { color: #1b7a3b; }
+    li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>Clinic Appointment System</h1>
+  <p id="message" role="status"></p>
+
+  <section>
+    <h2>Add patient</h2>
+    <label>Name <input id="patient-name"></label>
+    <label>Phone <input id="patient-phone"></label>
+    <label>Age <input id="patient-age" type="number"></label>
+    <button id="add-patient">Add patient</button>
+  </section>
+
+  <section>
+    <h2>Add doctor</h2>
+    <label>Name <input id="doctor-name"></label>
+    <label>Speciality <input id="doctor-speciality"></label>
+    <label>Fee <input id="doctor-fee" type="number"></label>
+    <button id="add-doctor">Add doctor</button>
+  </section>
+
+  <section>
+    <h2>Book appointment</h2>
+    <label>Patient <select id="book-patient"></select></label>
+    <label>Doctor <select id="book-doctor"></select></label>
+    <label>Time <input id="book-time" placeholder="2026-12-01 10:00"></label>
+    <button id="book">Book</button>
+  </section>
+
+  <section>
+    <h2>Appointments</h2>
+    <ul id="appointments"></ul>
+  </section>
+
+  <script>
+    const message = document.getElementById('message');
+    const show = (text, isError) => {
+      message.textContent = text;
+      message.className = isError ? 'error' : 'ok';
+    };
+
+    async function api(method, url, body) {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      return data;
+    }
+
+    async function refresh() {
+      const [patients, doctors, appointments] = await Promise.all([
+        api('GET', '/api/patients'),
+        api('GET', '/api/doctors'),
+        api('GET', '/api/appointments'),
+      ]);
+      const option = (p) => `<option value="${p.id}">${p.name}</option>`;
+      document.getElementById('book-patient').innerHTML = patients.map(option).join('');
+      document.getElementById('book-doctor').innerHTML = doctors.map(option).join('');
+      const nameOf = (list, id) => (list.find((x) => x.id === id) || {}).name;
+      document.getElementById('appointments').innerHTML = appointments.map((a) =>
+        `<li class="appointment">#${a.id} ${nameOf(patients, a.patient_id)} with ${nameOf(doctors, a.doctor_id)} at ${a.time} (${a.status})
+          <button onclick="cancelAppointment(${a.id})">Cancel</button>
+          <button onclick="showBill(${a.id})">Bill</button></li>`).join('');
+    }
+
+    async function run(action, okText) {
+      try {
+        await action();
+        show(okText, false);
+        await refresh();
+      } catch (error) {
+        show(error.message, true);
+      }
+    }
+
+    document.getElementById('add-patient').onclick = () => run(() => api('POST', '/api/patients', {
+      name: document.getElementById('patient-name').value,
+      phone: document.getElementById('patient-phone').value,
+      age: Number(document.getElementById('patient-age').value),
+    }), 'Patient added');
+
+    document.getElementById('add-doctor').onclick = () => run(() => api('POST', '/api/doctors', {
+      name: document.getElementById('doctor-name').value,
+      speciality: document.getElementById('doctor-speciality').value,
+      fee: Number(document.getElementById('doctor-fee').value),
+    }), 'Doctor added');
+
+    document.getElementById('book').onclick = () => run(() => api('POST', '/api/appointments', {
+      patientId: Number(document.getElementById('book-patient').value),
+      doctorId: Number(document.getElementById('book-doctor').value),
+      time: document.getElementById('book-time').value,
+    }), 'Appointment booked');
+
+    window.cancelAppointment = (id) => run(() => api('DELETE', '/api/appointments/' + id), 'Appointment cancelled');
+
+    window.showBill = async (id) => {
+      try {
+        const bill = await api('GET', '/api/appointments/' + id + '/bill');
+        show('Bill: ' + bill.total + ' Taka', false);
+      } catch (error) {
+        show(error.message, true);
+      }
+    };
+
+    refresh();
+  </script>
+</body>
+</html>
