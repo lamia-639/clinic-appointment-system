@@ -41,6 +41,9 @@ class AppointmentService {
     if (!found) {
       throw new Error('Appointment not found');
     }
+     if (found.status === 'cancelled') {
+      throw new Error('Appointment is already cancelled');
+    }
     this.db.prepare("UPDATE appointments SET status = 'cancelled' WHERE id = ?").run(id);
     const appointment = { ...found, status: 'cancelled' };
     this.notifier.notify('cancelled', appointment);
