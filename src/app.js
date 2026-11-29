@@ -1,5 +1,7 @@
 const express = require('express');
 const path = require('path');
+const swaggerUi = require('swagger-ui-express');
+const openapi = require('./openapi');
 const PatientService = require('./patients');
 const DoctorService = require('./doctors');
 const AppointmentService = require('./appointments');
@@ -19,6 +21,7 @@ function createApp({ db, notifier }) {
 
   app.use(express.json());
   app.use(express.static(path.join(__dirname, '..', 'public')));
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
   // Runs a handler and turns thrown errors into an error response.
   const handle = (fn, status = 200) => (req, res) => {

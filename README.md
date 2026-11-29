@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Clinic Appointment System
 
 A web application for managing patients, doctors, appointments and billing in a small clinic.
