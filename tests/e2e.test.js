@@ -19,18 +19,13 @@ beforeAll(async () => {
   server = app.listen(0);
   baseUrl = `http://localhost:${server.address().port}`;
 
-  if (!fs.existsSync(DRIVER_PATH)) {
-    throw new Error('chromedriver.exe not found at ' + DRIVER_PATH);
+  // A hidden (headless) Chrome. The local driver is used only if it exists.
+  const options = new chrome.Options().addArguments('--headless=new', '--window-size=1280,900', '--no-sandbox');
+  const builder = new Builder().forBrowser('chrome').setChromeOptions(options);
+  if (fs.existsSync(DRIVER_PATH)) {
+    builder.setChromeService(new chrome.ServiceBuilder(DRIVER_PATH));
   }
-
-  // A hidden (headless) Chrome, controlled by the local chromedriver.
-  const options = new chrome.Options().addArguments('--headless=new', '--window-size=1280,900');
-  const service = new chrome.ServiceBuilder(DRIVER_PATH);
-  driver = await new Builder()
-    .forBrowser('chrome')
-    .setChromeOptions(options)
-    .setChromeService(service)
-    .build();
+  driver = await builder.build();
 });
 
 afterAll(async () => {
